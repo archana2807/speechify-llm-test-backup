@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex";
 import { Link } from "@tanstack/react-router";
-import { Edit, Heart, MessageCircle, Trash2 } from "lucide-react";
+import { Edit, Heart, MessageCircle, Trash2, Repeat2 } from "lucide-react";
 import { useState } from "react";
 import { togglePostLike } from "../../server/functions/likes";
 import { deletePost } from "../../server/functions/posts";
@@ -208,6 +208,15 @@ interface PostCardProps {
 		};
 		likeCount: number;
 		commentCount: number;
+		// add these
+  rechirpCount?: number;
+  isRechirped?: boolean;
+  originalAuthor?: {
+    id: string;
+    username: string;
+    displayName: string;
+    avatarUrl?: string | null;
+  };
 	};
 	currentUserId?: string;
 	onDelete?: () => void;
@@ -218,6 +227,25 @@ export function PostCard({ post, currentUserId, onDelete }: PostCardProps) {
 	const [likeCount, setLikeCount] = useState(post.likeCount);
 	const [loading, setLoading] = useState(false);
 	const [animateLike, setAnimateLike] = useState(false);
+	const [rechirped, setRechirped] = useState(false);
+	const [rechirpCount, setRechirpCount] = useState(
+  post.rechirpCount || 0
+);
+	
+	const handleRechirp = () => {
+  if (isOwnPost) {
+    alert("You cannot rechirp your own post");
+    return;
+  }
+
+  if (rechirped) {
+    setRechirped(false);
+    setRechirpCount((prev) => prev - 1);
+  } else {
+    setRechirped(true);
+    setRechirpCount((prev) => prev + 1);
+  }
+};
 
 	const isOwnPost = currentUserId === post.author.id;
 	const canEdit = isOwnPost && Date.now() - post.createdAt.getTime() < 5 * 60 * 1000;
@@ -287,6 +315,20 @@ export function PostCard({ post, currentUserId, onDelete }: PostCardProps) {
 						)}
 					</div>
 
+					{/* Rechirped Label */}
+{(post as any).originalAuthor && (
+  <div
+    style={{
+      color: "#16a34a",
+      fontSize: "14px",
+      marginTop: "4px",
+      marginBottom: "8px",
+    }}
+  >
+    🔁 Rechirped from @{(post as any).originalAuthor.username}
+  </div>
+)}
+
 					{/* Post Content */}
 					<Link
 						to="/posts/$postId"
@@ -320,6 +362,20 @@ export function PostCard({ post, currentUserId, onDelete }: PostCardProps) {
 							<span {...stylex.props(styles.actionCount)}>{post.commentCount}</span>
 						</Link>
 
+						
+						<button
+							style={{
+    color: rechirped ? "#16a34a" : undefined,
+  }}
+  type="button"
+  onClick={handleRechirp}
+  {...stylex.props(styles.actionButton)}
+>
+  <Repeat2 size={20} />
+  <span {...stylex.props(styles.actionCount)}>
+    {rechirpCount}
+  </span>
+</button>
 						<BookmarkButton postId={post.id} />
 
 						{isOwnPost && (

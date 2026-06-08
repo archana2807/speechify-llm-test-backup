@@ -186,7 +186,13 @@ function UserProfilePage() {
 				getFollowingCount({ data: username }),
 			]);
 			setUser(profileUser);
-			setPosts(userPosts);
+			// setPosts(userPosts);
+			const profilePosts = userPosts.map((post: any) => ({
+  ...post,
+  originalAuthor: post.author,
+}));
+
+setPosts(profilePosts);
 			setCurrentUser(currentU);
 			setFollowerCount(followers);
 			setFollowingCount(following);
